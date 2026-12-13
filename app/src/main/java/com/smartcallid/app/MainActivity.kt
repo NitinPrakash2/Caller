@@ -43,6 +43,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -172,6 +173,21 @@ private fun SmartCallRoot(viewModel: MainViewModel) {
     val currentRoute = navBackStackEntry?.destination?.route
     val showBottomBar = BottomTab.entries.any { it.route == currentRoute }
 
+    fun navigateToTab(route: String) {
+        if (currentRoute == route) return
+        if (route == BottomTab.DASHBOARD.route) {
+            navController.popBackStack(BottomTab.DASHBOARD.route, inclusive = false)
+        } else {
+            navController.navigate(route) {
+                popUpTo(navController.graph.findStartDestination().id) {
+                    saveState = true
+                }
+                launchSingleTop = true
+                restoreState = true
+            }
+        }
+    }
+
     Scaffold(
         bottomBar = {
             if (showBottomBar) {
@@ -179,13 +195,7 @@ private fun SmartCallRoot(viewModel: MainViewModel) {
                     BottomTab.entries.forEach { tab ->
                         NavigationBarItem(
                             selected = currentRoute == tab.route,
-                            onClick = {
-                                navController.navigate(tab.route) {
-                                    popUpTo(BottomTab.DASHBOARD.route) { saveState = true }
-                                    launchSingleTop = true
-                                    restoreState = true
-                                }
-                            },
+                            onClick = { navigateToTab(tab.route) },
                             icon = { Icon(tab.icon, contentDescription = tab.label) },
                             label = { Text(tab.label) }
                         )
@@ -214,8 +224,8 @@ private fun SmartCallRoot(viewModel: MainViewModel) {
                         onRequestCallScreeningRole = ::requestCallScreeningRole,
                         onSimulateNumber = viewModel::simulateIncomingLookup,
                         onPreviewRingtone = viewModel::previewRingtone,
-                        onViewAllActivity = { navController.navigate(BottomTab.ACTIVITY.route) },
-                        onOpenSettings = { navController.navigate(BottomTab.SETTINGS.route) }
+                        onViewAllActivity = { navigateToTab(BottomTab.ACTIVITY.route) },
+                        onOpenSettings = { navigateToTab(BottomTab.SETTINGS.route) }
                     )
                 }
 
@@ -272,7 +282,8 @@ private fun SmartCallRoot(viewModel: MainViewModel) {
                         recentCalls = recentCalls,
                         companies = companies,
                         onTagCallToCompany = viewModel::tagCallToCompany,
-                        onClearHistory = viewModel::clearCallHistory
+                        onClearHistory = viewModel::clearCallHistory,
+                        onTestNumberClick = { navigateToTab(BottomTab.DASHBOARD.route) }
                     )
                 }
 

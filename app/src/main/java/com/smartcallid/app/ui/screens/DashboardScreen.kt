@@ -3,10 +3,13 @@ package com.smartcallid.app.ui.screens
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -28,6 +31,7 @@ import androidx.compose.material.icons.rounded.PhoneInTalk
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -51,6 +55,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.smartcallid.app.data.local.entity.CallLogEntity
 import com.smartcallid.app.data.model.VerificationStatus
@@ -60,6 +65,7 @@ import com.smartcallid.app.ui.components.VerificationBadge
 import com.smartcallid.app.ui.theme.PossibleAmber
 import com.smartcallid.app.ui.theme.VerifiedGreen
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun DashboardScreen(
     isCallScreeningEnabled: Boolean,
@@ -120,7 +126,8 @@ fun DashboardScreen(
             Card(
                 shape = RoundedCornerShape(20.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.45f)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
             ) {
                 Column(
                     modifier = Modifier.padding(18.dp),
@@ -142,7 +149,7 @@ fun DashboardScreen(
                     }
 
                     Text(
-                        text = "Enter any number or tap a sample below to test how SmartCall ID classifies and alerts.",
+                        text = "Enter any number or tap a preset to test matching and ringtone preview.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -150,7 +157,13 @@ fun DashboardScreen(
                     OutlinedTextField(
                         value = testNumber,
                         onValueChange = { testNumber = it },
-                        placeholder = { Text("e.g. 18002029898 or +91 9876543210") },
+                        placeholder = {
+                            Text(
+                                text = "e.g. 180012009009",
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        },
                         singleLine = true,
                         shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.fillMaxWidth(),
@@ -162,26 +175,30 @@ fun DashboardScreen(
                             ) {
                                 Icon(Icons.Rounded.Search, contentDescription = "Identify")
                                 Spacer(Modifier.width(4.dp))
-                                Text("Check")
+                                Text("Check", fontWeight = FontWeight.SemiBold)
                             }
                         }
                     )
 
                     val samples = listOf(
-                        "Amazon" to "180012001571",
+                        "Amazon" to "180012009009",
                         "Flipkart" to "18002029898",
-                        "Zepto Prefix" to "02269500123",
+                        "Swiggy" to "08067466729",
+                        "Domino's" to "18002081234",
                         "Unknown" to "+919876543210"
                     )
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(samples) { (label, num) ->
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        samples.forEach { (label, num) ->
                             FilterChip(
                                 selected = testNumber == num,
                                 onClick = {
                                     testNumber = num
                                     onSimulateNumber(num)
                                 },
-                                label = { Text(label) }
+                                label = { Text(label, maxLines = 1) }
                             )
                         }
                     }
@@ -348,7 +365,10 @@ private fun HeroProtectionCard(
                 color = Color.White.copy(alpha = 0.85f)
             )
 
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 if (!isActive) {
                     Button(
                         onClick = onActivateClick,
@@ -361,11 +381,29 @@ private fun HeroProtectionCard(
                         Text("Enable Call Screening", fontWeight = FontWeight.SemiBold)
                     }
                 }
-                TextButton(
+                Surface(
                     onClick = onPrivacyClick,
-                    colors = ButtonDefaults.textButtonColors(contentColor = Color.White)
+                    color = Color.White.copy(alpha = 0.16f),
+                    shape = RoundedCornerShape(12.dp)
                 ) {
-                    Text("Permissions & Privacy")
+                    Row(
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 9.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Tune,
+                            contentDescription = null,
+                            tint = Color.White,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Text(
+                            text = "Permissions & Privacy",
+                            color = Color.White,
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
                 }
             }
         }

@@ -1,15 +1,19 @@
 package com.smartcallid.app.ui.theme
 
+import android.app.Activity
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import androidx.core.view.WindowCompat
 import com.smartcallid.app.data.preferences.ThemeMode
 
 val VerifiedGreen = Color(0xFF10B981)
@@ -23,13 +27,13 @@ private val DarkColorScheme = darkColorScheme(
     onPrimaryContainer = Color(0xFFE0F2FE),
     secondary = Color(0xFF818CF8),
     onSecondary = Color(0xFF1E1B4B),
-    background = Color(0xFF0B1120),
+    background = Color(0xFF090E1A),
     onBackground = Color(0xFFF1F5F9),
-    surface = Color(0xFF131C31),
+    surface = Color(0xFF111827),
     onSurface = Color(0xFFF1F5F9),
     surfaceVariant = Color(0xFF1E293B),
     onSurfaceVariant = Color(0xFF94A3B8),
-    outline = Color(0xFF334155),
+    outline = Color(0xFF2B394F),
     error = Color(0xFFF87171)
 )
 
@@ -40,13 +44,13 @@ private val LightColorScheme = lightColorScheme(
     onPrimaryContainer = Color(0xFF0C4A6E),
     secondary = Color(0xFF4F46E5),
     onSecondary = Color(0xFFFFFFFF),
-    background = Color(0xFFF8FAFC),
+    background = Color(0xFFF4F7FB),
     onBackground = Color(0xFF0F172A),
     surface = Color(0xFFFFFFFF),
     onSurface = Color(0xFF0F172A),
-    surfaceVariant = Color(0xFFF1F5F9),
+    surfaceVariant = Color(0xFFE8EEF5),
     onSurfaceVariant = Color(0xFF475569),
-    outline = Color(0xFFCBD5E1),
+    outline = Color(0xFFD5DFEA),
     error = Color(0xFFDC2626)
 )
 
@@ -94,6 +98,16 @@ fun SmartCallTheme(
         ThemeMode.SYSTEM -> isSystemInDarkTheme()
         ThemeMode.LIGHT -> false
         ThemeMode.DARK -> true
+    }
+
+    val view = LocalView.current
+    if (!view.isInEditMode) {
+        SideEffect {
+            val window = (view.context as? Activity)?.window ?: return@SideEffect
+            val insetsController = WindowCompat.getInsetsController(window, view)
+            insetsController.isAppearanceLightStatusBars = !useDark
+            insetsController.isAppearanceLightNavigationBars = !useDark
+        }
     }
 
     MaterialTheme(
